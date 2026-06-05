@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>メンヘラ彼女「なおチャン」の愛の試問</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for horror & retro style -->
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            touch-action: manipulation;
+        }
+        .retro-font {
+            font-family: 'DotGothic16', sans-serif;
+        }
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.15); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+        .heart-beat {
+            animation: heartBeat 0.7s infinite;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-3px, 3px) }
+            40% { transform: translate(-3px, -3px) }
+            60% { transform: translate(3px, 3px) }
+            80% { transform: translate(3px, -3px) }
+            100% { transform: translate(0) }
+        }
+        .glitch-effect {
+            animation: glitch 0.12s infinite;
+        }
+        /* Custom vignette for damaged state */
+        .damage-vignette {
+            box-shadow: inset 0 0 80px rgba(220, 38, 38, 0.6);
+            transition: box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-white overflow-hidden select-none">
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="text-center p-6 max-w-md">
+            <h1 class="retro-font text-green-500 text-3xl md:text-4xl mb-4 tracking-widest glitch-effect">なおチャン</h1>
+            <p class="text-xs text-green-400 mb-8 font-bold">~ 機謙を損ねたら即死 ~</p>
+            <div class="w-64 bg-gray-900 h-2 rounded-full overflow-hidden mb-4 border border-green-950">
+                <div id="progressBar" class="bg-green-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+            <p id="loadingText" class="text-gray-500 text-xs">視覚連動システムおよびセリフ吹き出しを起動中...</p>
+        </div>
+    </div>
+
+    <!-- Main Game UI -->
+    <div id="gameContainer" class="h-screen w-screen flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- Red Flash Alert Background Overlay -->
+        <div id="redAlertBg" class="absolute inset-0 bg-red-900/0 pointer-events-none z-0 transition-all duration-300"></div>
+
+        <!-- Left Sidebar -->
+        <div class="w-full md:w-80 bg-slate-950 border-b md:border-b-0 md:border-r border-green-900/30 flex flex-col h-[35%] md:h-full z-10 shadow-2xl relative">
+            
+            <!-- Girlfriend Profile Header -->
+            <div class="p-4 bg-green-950/10 border-b border-green-900/40 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="naoAvatar" class="w-11 h-11 bg-green-500/10 rounded-full border border-green-500 flex items-center justify-center text-2xl heart-beat">
+                        👩🏻‍🎤
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-green-400 flex items-center gap-1 retro-font tracking-wide">なおチャン <span class="text-[9px] bg-green-700 px-1 py-0.5 rounded text-white font-sans">危険度SSS</span></h2>
+                        <span id="gfMoodText" class="text-[10px] text-green-500 font-bold">「私の緑の髪とピアス、ちゃんと見てる？」</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="timeDisplay" class="text-[10px] bg-green-950/40 px-2 py-1 rounded text-green-400 font-mono">13:00</span>
+                </div>
+            </div>
+
+            <!-- Nao's Love/Anxiety Gauge & Player Life -->
+            <div class="px-4 py-2.5 bg-green-950/5 border-b border-green-900/20">
+                <!-- Player Life (Heart System) -->
+                <div class="flex justify-between items-center mb-1.5 text-xs font-bold">
+                    <span class="text-green-400 flex items-center gap-1">💔 あなたの正気 (ライフ)</span>
+                    <span id="lifeContainer" class="text-red-500 flex gap-0.5 text-sm">❤️❤️❤️❤️❤️</span>
+                </div>
+                
+                <!-- Love Gauge -->
+                <div class="flex justify-between text-[10px] font-bold mb-1 text-gray-400">
+                    <span>なおチャンの機嫌 (好感度)</span>
+                    <span id="loveValue" class="font-mono text-green-400">50 / 100</span>
+                </div>
+                <div class="w-full bg-gray-950 h-2.5 rounded-full overflow-hidden border border-green-900/30">
+                    <div id="loveBar" class="bg-gradient-to-r from-green-800 to-green-500 h-full w-1/2 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="flex border-b border-green-900/10 text-xs">
+                <button id="tabTalk" class="flex-1 py-2 text-center font-bold bg-green-950/10 text-green-400 border-b-2 border-green-500">
+                    トーク履歴 / 試問
+                </button>
+                <button id="tabInventory" class="flex-1 py-2 text-center text-gray-400 hover:text-white transition border-b border-green-900/10">
+                    手荷物 (ライフ回復)
+                </button>
+            </div>
+
+            <!-- Tab Panel: Messages Log (Nao's Direct Chat) -->
+            <div id="talkPanel" class="flex-1 p-3 overflow-y-auto font-mono text-xs space-y-2 bg-black/40">
+                <div class="text-[10px] text-green-500/60 border-b border-green-950 pb-1">トーク履歴</div>
+                <div id="chatLog" class="space-y-2 h-[calc(100%-25px)] overflow-y-auto pr-1">
+                    <div><span class="text-green-400 font-bold">なおチャン:</span> ねえ、ライン２時間返信なかったけどなんで？</div>
+                </div>
+            </div>
+
+            <!-- Tab Panel: Inventory & Present Selection -->
+            <div id="inventoryPanel" class="hidden flex-1 p-3 overflow-y-auto space-y-3 bg-black/50">
+                <div class="text-[10px] text-green-400/80 mb-2">試問に正解すると貰える物。なおチャンに捧げて正気ライフを1回復させましょう:</div>
+                <div id="inventoryGrid" class="grid grid-cols-2 gap-2">
+                    <!-- Dynamic inventory -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Quiz Core & Live Reaction Canvas -->
+        <div class="flex-1 relative bg-neutral-950 flex flex-col h-[65%] md:h-full justify-between p-4">
+            
+            <!-- Live Reaction Face & Environment -->
+            <div id="screenBorder" class="flex-1 bg-black/90 border border-green-900/20 rounded-xl relative overflow-hidden flex flex-col justify-center items-center p-6 shadow-inner">
+                
+                <!-- Highly detailed SVG Avatar representing Nao-chan's photo exactly -->
+                <div id="naoBody" class="w-56 h-56 relative flex flex-col items-center justify-center transition-all duration-300">
+                    
+                    <!-- New Interactive Comic Speech Bubble centered directly above her head -->
+                    <div id="naoSpeechBubble" class="absolute -top-14 left-1/2 transform -translate-x-1/2 bg-white text-gray-900 border-2 border-green-950 px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-2xl opacity-0 scale-90 transition-all duration-300 pointer-events-none w-64 text-center z-30">
+                        <div class="relative">
+                            <span id="naoSpeechText" class="leading-relaxed">ねえ！</span>
+                            <!-- Speech bubble triangle tail -->
+                            <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white mt-2"></div>
+                        </div>
+                    </div>
+
+                    <svg id="naoSvg" viewBox="0 0 200 200" class="w-44 h-44 drop-shadow-2xl">
+                        <!-- Gradients definition for metallic piercings -->
+                        <defs>
+                            <radialGradient id="silverGrad" cx="30%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="60%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </radialGradient>
+                            <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#000000" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Neck -->
+                        <rect x="88" y="135" width="24" height="30" fill="#ffd1bd" stroke="#14532d" stroke-width="3" />
+                        
+                        <!-- Orange/Coral T-shirt (matching user photo exactly) -->
+                        <path d="M 45,160 L 155,160 C 165,185 160,200 150,210 L 50,210 C 40,200 35,185 45,160 Z" fill="#f97316" stroke="#14532d" stroke-width="3" />
+                        <!-- Neck Collar details (matching orange crew neck) -->
+                        <path d="M 75,160 Q 100,182 125,160" fill="none" stroke="#ea580c" stroke-width="4.5" />
+                        <!-- Soft collar skin area -->
+                        <path d="M 80,160 Q 100,175 120,160 Z" fill="#ffd1bd" />
+
+                        <!-- Back Hair (Green) -->
+                        <path d="M 32,105 Q 15,75 35,42 Q 100,8 165,42 Q 185,75 168,105 Z" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+
+                        <!-- Face Base -->
+                        <circle cx="100" cy="100" r="62" fill="#ffd1bd" stroke="#14532d" stroke-width="3.5" />
+
+                        <!-- Eyes (White part) -->
+                        <ellipse cx="74" cy="94" rx="9" ry="7" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+                        <ellipse cx="126" cy="94" rx="9" ry="7" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+                        <!-- Pupils (Animate movement following the cursor) -->
+                        <circle id="eyeLeftPupil" cx="74" cy="94" r="4.5" fill="#0f172a" />
+                        <circle id="eyeRightPupil" cx="126" cy="94" r="4.5" fill="#0f172a" />
+                        <!-- Eye highlights -->
+                        <circle id="eyeLeftHighlight" cx="72.5" cy="92.5" r="1.5" fill="#ffffff" />
+                        <circle id="eyeRightHighlight" cx="124.5" cy="92.5" r="1.5" fill="#ffffff" />
+
+                        <!-- Cute rosy cheeks blush -->
+                        <ellipse cx="58" cy="116" rx="15" ry="8" fill="#f43f5e" fill-opacity="0.35" filter="blur(1.5px)"/>
+                        <ellipse cx="142" cy="116" rx="15" ry="8" fill="#f43f5e" fill-opacity="0.35" filter="blur(1.5px)"/>
+
+                        <!-- Dimple Piercings (Cheek piercings on both sides, exactly like photo) -->
+                        <circle cx="56" cy="118" r="4.5" fill="url(#silverGrad)" stroke="#1e293b" stroke-width="1"/>
+                        <circle cx="54.5" cy="116.5" r="1.2" fill="#ffffff" /> <!-- shine -->
+                        
+                        <circle cx="144" cy="118" r="4.5" fill="url(#silverGrad)" stroke="#1e293b" stroke-width="1"/>
+                        <circle cx="142.5" cy="116.5" r="1.2" fill="#ffffff" /> <!-- shine -->
+
+                        <!-- Nose -->
+                        <path d="M 96,108 Q 100,103 104,108" stroke="#cca395" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+                        <!-- Septum Piercing (Silver horseshoe hoop hanging from nose, exactly like photo) -->
+                        <path d="M 95,111 C 95,119 105,119 105,111" fill="none" stroke="url(#silverGrad)" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="95" cy="111" r="1.8" fill="#cbd5e1" />
+                        <circle cx="105" cy="111" r="1.8" fill="#cbd5e1" />
+
+                        <!-- Dynamic Mouth (Smile, teeth, line adjustable via JS) -->
+                        <path id="naoMouth" d="M 78,122 Q 100,146 122,122 Z" fill="#991b1b" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Smile Teeth line inside mouth (exactly matching photo smile) -->
+                        <path id="naoTeeth" d="M 81,123 Q 100,131 119,123" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+
+                        <!-- Front Messy Bangs / Short Green Hair cap (Based on photo style) -->
+                        <path d="M 35,42 Q 100,8 165,42 Q 166,60 158,68 C 148,62 140,78 130,66 C 120,78 110,68 100,80 C 90,68 80,78 70,66 C 60,78 52,68 42,66 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+                        <!-- Side burns -->
+                        <path d="M 33,70 Q 24,105 38,115 Q 36,90 33,70 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.5" />
+                        <path d="M 167,70 Q 176,105 162,115 Q 164,90 167,70 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.5" />
+                    </svg>
+                    
+                    <!-- Emotion Bubble -->
+                    <div id="emotionBubble" class="absolute -top-4 right-2 bg-green-600 text-white rounded-xl px-2.5 py-1 text-xs font-bold shadow-lg opacity-100 transform scale-100 transition-all duration-200">
+                        すき…❤
+                    </div>
+                </div>
+
+                <!-- Quest Question Title Card -->
+                <div class="w-full max-w-xl bg-slate-900/90 border border-green-500/30 rounded-xl p-4 mt-4 z-10 shadow-2xl relative">
+                    <!-- Critical Warning Banner for Stage 8 -->
+                    <div id="warningBanner" class="hidden bg-yellow-500/20 border border-yellow-500 text-yellow-400 text-xs px-3 py-2 rounded-lg mb-3 font-bold flex items-center gap-1.5 animate-pulse">
+                        ⚠️ 人の特徴や特質に対して悪く言ってはいけません。
+                    </div>
+
+                    <div class="flex justify-between text-xs text-green-500 font-bold mb-1">
+                        <span class="retro-font tracking-wider" id="questNum">試問 第 1 問 (難易度: 易)</span>
+                        <span class="text-gray-400 font-mono" id="timeBar">STAGE: 1 / 11</span>
+                    </div>
+                    <div class="text-sm md:text-base font-bold text-gray-100 leading-relaxed" id="questionText">
+                        「ねえ、ライン２時間返信なかったけどなんで？」
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz 4-Choices Options Container -->
+            <div id="quizAnswersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 w-full mt-4 max-w-5xl mx-auto z-10">
+                <button class="choice-btn p-3.5 bg-slate-900 border border-green-900/20 hover:bg-green-950/20 hover:border-green-500 rounded-xl text-left text-xs md:text-sm transition-all duration-200 flex items-center gap-3 shadow-md" data-index="0">
+                    <span class="w-7 h-7 rounded-full bg-green-950 border border-green-700/50 flex items-center justify-center font-bold text-green-400">1</span>
+                    <span class="choice-text">「うっ、、、右目が疼くぜ、、、」</span>
+                </button>
+                <button class="choice-btn p-3.5 bg-slate-900 border border-green-900/20 hover:bg-green-950/20 hover:border-green-500 rounded-xl text-left text-xs md:text-sm transition-all duration-200 flex items-center gap-3 shadow-md" data-index="1">
+                    <span class="w-7 h-7 rounded-full bg-green-950 border border-green-700/50 flex items-center justify-center font-bold text-green-400">2</span>
+                    <span class="choice-text">「寝てた。」</span>
+                </button>
+                <button class="choice-btn p-3.5 bg-slate-900 border border-green-900/20 hover:bg-green-950/20 hover:border-green-500 rounded-xl text-left text-xs md:text-sm transition-all duration-200 flex items-center gap-3 shadow-md" data-index="2">
+                    <span class="w-7 h-7 rounded-full bg-green-950 border border-green-700/50 flex items-center justify-center font-bold text-green-400">3</span>
+                    <span class="choice-text">「お仕事が忙しくて返せなかった、ごめんね😭」</span>
+                </button>
+                <button class="choice-btn p-3.5 bg-slate-900 border border-green-900/20 hover:bg-green-950/20 hover:border-green-500 rounded-xl text-left text-xs md:text-sm transition-all duration-200 flex items-center gap-3 shadow-md" data-index="3">
+                    <span class="w-7 h-7 rounded-full bg-green-950 border border-green-700/50 flex items-center justify-center font-bold text-green-400">4</span>
+                    <span class="choice-text">「なおチャンが好きすぎて緊張でスマホ落ちゃった。」</span>
+                </button>
+            </div>
+
+            <!-- Interactive HUD overlay -->
+            <div class="flex justify-between items-center w-full mt-3 text-xs text-gray-400 border-t border-green-950 pt-2 max-w-5xl mx-auto">
+                <div>経過時間: <span id="survivalTimer" class="font-mono text-green-400">0秒</span></div>
+                <div class="flex gap-2">
+                    <span class="text-[10px] bg-green-950/30 border border-green-800/40 text-green-400 px-2 py-1 rounded">※「手荷物」タブから、いちご飴で正気ライフを回復可能</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GameOver Horror Overlay Screen -->
+    <div id="gameoverScreen" class="fixed inset-0 bg-black z-40 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-all duration-[1000ms]">
+        <div class="text-center p-6 max-w-md scale-90 transition-transform duration-[1500ms]" id="gameoverContainer">
+            <h1 class="retro-font text-red-600 text-5xl md:text-7xl font-bold tracking-widest mb-6 glitch-effect">強制気絶</h1>
+            <p id="gameoverReason" class="text-sm text-gray-300 leading-relaxed mb-8">
+                「もういい。私のピアスも髪も、私の愛も、何も分かってくれないバカにはお薬。おやすみ、私のダーリン…❤️」
+            </p>
+            <div class="p-4 bg-red-950/20 border border-red-900/50 rounded-xl mb-8">
+                <div class="text-xs text-red-400 uppercase tracking-widest mb-1">今回の交際結果</div>
+                <div class="text-2xl font-bold retro-font text-white" id="survivalScore">試問突破: 0ステージ | 時間: 0秒</div>
+            </div>
+            <button id="btnRestart" class="px-8 py-3.5 bg-green-700 hover:bg-green-600 text-white rounded-xl text-sm font-bold shadow-2xl transition hover:scale-105 active:scale-95 border border-green-500">
+                もう一度なおチャンに許しを請う
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Clear Overlay Screen -->
+    <div id="clearScreen" class="fixed inset-0 bg-gradient-to-b from-slate-950 to-green-950 z-40 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-all duration-[1000ms]">
+        <div class="text-center p-6 max-w-md scale-90 transition-transform duration-[1500ms]" id="clearContainer">
+            <div class="text-green-500 text-6xl mb-4 heart-beat">🟢</div>
+            <h1 class="retro-font text-green-400 text-4xl md:text-5xl font-bold tracking-widest mb-6">永久の愛</h1>
+            <p class="text-sm text-gray-200 leading-relaxed mb-8">
+                「すごぉい…！私の髪色もピアスも、過去の秘密も全部わかってくれてるんだね❤️<br>これで私たちは正真正銘、ひとつの存在になれたね…未来永劫、ずっと一緒だよ…！」
+            </p>
+            <div class="p-4 bg-green-950/20 border border-green-900/50 rounded-xl mb-8">
+                <div class="text-xs text-green-400 uppercase tracking-widest mb-1">最終クリア記録</div>
+                <div class="text-2xl font-bold retro-font text-white" id="clearScore">全11試問完全制覇！ | 経過時間: 0秒</div>
+            </div>
+            <button id="btnClearRestart" class="px-8 py-3.5 bg-green-700 hover:bg-green-600 text-white rounded-xl text-sm font-bold shadow-2xl transition hover:scale-105 active:scale-95 border border-green-500">
+                もう一度なおチャンと永遠を誓う
+            </button>
+        </div>
+    </div>
+
+    <!-- Gameplay Logic -->
+    <script>
+        // --- 1. Audio Sound FX Synthesis (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (!audioCtx) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'heartbeat') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(35, audioCtx.currentTime + 0.5);
+                    
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.type = 'sawtooth';
+                    osc2.frequency.setValueAtTime(127, audioCtx.currentTime);
+                    osc2.frequency.linearRampToValueAtTime(30, audioCtx.currentTime + 0.5);
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+                    osc.start();
+                    osc2.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                    osc2.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'glitch') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(Math.random() * 150 + 50, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'present') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(392, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(587.33, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        // --- 2. Game Items & Treats ---
+        const ITEM_TYPES = {
+            CANDY: 1
+        };
+
+        const ITEM_PROPS = {
+            [ITEM_TYPES.CANDY]: { name: 'いちご飴', emoji: '🍭', effect: '正気ライフ +1', desc: 'なおチャンから褒められて得た甘いご褒美。捧げると正気を1回復します。' }
+        };
+
+        // --- 3. 4-Choices Questions Data (Upgraded campaign with all requested prompts!) ---
+        const QUESTIONS = [
+            {
+                stage: 1,
+                difficulty: "易",
+                question: "「ねえ、ライン２時間返信なかったけどなんで？」",
+                choices: [
+                    { text: "1. うっ、、、右目が疼くぜ、、、", correct: false, reply: "厨二病？バカにしてんの？💢" },
+                    { text: "2. 寝てた。", correct: false, reply: "寝てただなんて、そんな言い逃れ気絶したいの？" },
+                    { text: "3. お仕事が忙しくて返せなかった、ごめんね😭", correct: false, reply: "その程度でよく私と付き合おうと思ったね。仕事が私より大事なんだ？" },
+                    { text: "4. なおチャンが好きすぎて緊張でスマホ落としちゃった。", correct: true, reply: "それなら納得…❤️それでこそ私のアナタよ❤️" }
+                ]
+            },
+            {
+                stage: 2,
+                difficulty: "易",
+                question: "「私の誕生日はいつ？」",
+                choices: [
+                    { text: "2月24日", correct: true, reply: "当たり前だよね、これくらいわかるか❤️" },
+                    { text: "12月24日", correct: false, reply: "バカにしてんの？それクリスマスだし。" },
+                    { text: "5月5日", correct: false, reply: "その程度でよく私と付き合おうと思ったね" },
+                    { text: "10月31日", correct: false, reply: "そうかそうか、君はそんな人間なんだね🦋 私の誕生日すら覚えてないんだ" }
+                ]
+            },
+            {
+                stage: 3,
+                difficulty: "中",
+                question: "「私がどうしても直せないくせはなーんだ？」",
+                choices: [
+                    { text: "1. 唇を噛む", correct: false, reply: "バカにしてんの？私のこと全然見てないじゃん" },
+                    { text: "2. 耳を触る", correct: true, reply: "うんうん♪ よくわかってるじゃん、それだよ❤️" },
+                    { text: "3. オナラをしまくる", correct: false, reply: "なわけないじゃん！気絶したいの？💢" },
+                    { text: "4. 頭を掻く", correct: false, reply: "その程度でよく私と付き合ったね。そんな癖ないよ" }
+                ]
+            },
+            {
+                stage: 4,
+                difficulty: "中",
+                question: "「なんで私の言ってることわかってくれないの？」",
+                choices: [
+                    { text: "1. うんちっち。", correct: true, reply: "あははは！うんちっちって何！？もう面白すぎるよ！うんうん♪許しちゃう！" },
+                    { text: "2. ごめんね、分かろうと努力はしてるよ。", correct: false, reply: "努力レベル？その程度でよく私と付き合おうと思ったね。心がない。" },
+                    { text: "3. 大好きだよ。それだけでいい。", correct: false, reply: "言葉だけで誤魔化そうとしてる。バカにしてんの？" },
+                    { text: "4. 黙れ。", correct: false, reply: "そうかそうか、君はそんな人間なんだね🦋 私に黙れって言うんだ…" }
+                ]
+            },
+            {
+                stage: 5,
+                difficulty: "中",
+                question: "「私がこの世で一番愛してやまないのは誰？」",
+                choices: [
+                    { text: "1. 友達", correct: false, reply: "そうかそうか、君はそんな人間なんだね🦋 私を何だと思ってるの？" },
+                    { text: "2. ママ", correct: true, reply: "当たり前だよね、これくらいわかるか！ママは絶対❤️" },
+                    { text: "3. あなた", correct: false, reply: "あんたなわけないじゃん、自惚れてんじゃないわ💢" }, // SPECIAL INSULT DIALOGUE
+                    { text: "4. 兄貴", correct: false, reply: "バカにしてんの？兄貴なわけないでしょ" }
+                ]
+            },
+            {
+                stage: 6,
+                difficulty: "中",
+                question: "「私がお風呂で最初に洗うところはどこ？」",
+                choices: [
+                    { text: "1. 頭（髪色が落ちるから）", correct: false, reply: "バカにしてんの？お気に入りの緑髪をすぐ流すわけないじゃん" },
+                    { text: "2. 体", correct: true, reply: "うんうん♪ 当たり前だよね、これくらいわかるか❤️ さっぱり一番！" },
+                    { text: "3. 顔", correct: false, reply: "洗顔からなわけないじゃん。その程度でよく私と付き合ったね" },
+                    { text: "4. 足（アシガだから）", correct: false, reply: "は？アシガ？気絶したいの？そんなわけないじゃん" }
+                ]
+            },
+            {
+                stage: 7,
+                difficulty: "難",
+                question: "「私の一番の特技は？」",
+                choices: [
+                    { text: "1. 絵を描くこと", correct: true, reply: "それでこそ私のアナタよ❤️ 絵は誰にも負けないもん！" },
+                    { text: "2. 芸能人の整形を見破ること", correct: false, reply: "おい、美大生なんだから当然だろ、分かれよ" },
+                    { text: "3. オナラの操作", correct: false, reply: "おい、美大生なんだから当然だろ、分かれよ" },
+                    { text: "4. 早口言葉", correct: false, reply: "おい、美大生なんだから当然だろ、分かれよ" }
+                ]
+            },
+            {
+                stage: 8,
+                difficulty: "難",
+                question: "「私が言われて一番傷つくことは？」",
+                choices: [
+                    { text: "1. ブス", correct: false, reply: "そんなの聞き飽きた。バカにしてんの？" },
+                    { text: "2. デブ", correct: false, reply: "そうかそうか、君はそんな人間なんだね🦋" },
+                    { text: "3. キモ、気色悪い等", correct: false, reply: "気絶したいの？よくもそんな酷いことが言えるね" },
+                    { text: "4. おもんない、つまんない", correct: true, reply: "当たり前だよね、これくらいわかるか。私を飽きさせるのが一番罪だよ？" }
+                ],
+                showMoralWarning: true // TRIGGERS ETHICAL NOTICE OVERLAY
+            },
+            {
+                stage: 9,
+                difficulty: "難",
+                question: "「私が美大生を志す前、本気で目指していた職業は何？」",
+                choices: [
+                    { text: "1. 行政書士", correct: false, reply: "お堅い法律家！？バカにしてんの？" },
+                    { text: "2. アイドル", correct: true, reply: "うんうん♪ いつかステージでみんなに愛されたかったんだ❤️" },
+                    { text: "3. コンビニ店員", correct: false, reply: "その程度でよく私と付き合ったね。夢が低すぎるよ" },
+                    { text: "4. 食品会社社員", correct: false, reply: "そうかそうか、君はそんな人間なんだね🦋" }
+                ]
+            },
+            {
+                stage: 10,
+                difficulty: "極",
+                question: "「では、私が『今』本気で目指している職業は？」",
+                choices: [
+                    { text: "1. アイドル", correct: false, reply: "それは昔のハナシ！バカにしてんの？" },
+                    { text: "2. 画家", correct: true, reply: "それでこそ私のアナタよ❤️ 一生絵を描いて生きていきたいな" },
+                    { text: "3. 映画監督", correct: false, reply: "気絶したいの？そんな壮大すぎる夢じゃないよ" },
+                    { text: "4. 会社員", correct: false, reply: "その程度でよく私と付き合ったね。普通の生活はしたくないの" }
+                ]
+            },
+            {
+                stage: 11,
+                difficulty: "極",
+                question: "「最後の問題！ 3256÷1628はいくつ？」",
+                choices: [
+                    { text: "① 2", correct: false, reply: "私がわかるわけないでしょ‼️💢" },
+                    { text: "② 6", correct: false, reply: "私がわかるわけないでしょ‼️💢" },
+                    { text: "③ 67", correct: false, reply: "私がわかるわけないでしょ‼️💢" },
+                    { text: "④ わかんない", correct: true, reply: "私だってわかんないわよ。" }
+                ]
+            }
+        ];
+
+        // --- 4. Game State ---
+        let playerLife = 5;
+        const maxLife = 5;
+        let currentQuestIndex = 0;
+        let isGameOver = false;
+        let survivalSeconds = 0;
+        
+        let inventory = {
+            [ITEM_TYPES.CANDY]: 0
+        };
+
+        let survivalInterval;
+        let heartbeatInterval;
+
+        // Dom Elements
+        const loadingScreen = document.getElementById('loadingScreen');
+        const loveBar = document.getElementById('loveBar');
+        const loveValue = document.getElementById('loveValue');
+        const gfMoodText = document.getElementById('gfMoodText');
+        const chatLog = document.getElementById('chatLog');
+        const questNum = document.getElementById('questNum');
+        const questionText = document.getElementById('questionText');
+        const quizAnswersGrid = document.getElementById('quizAnswersGrid');
+        const redAlertBg = document.getElementById('redAlertBg');
+        const naoAvatar = document.getElementById('naoAvatar');
+        const naoBody = document.getElementById('naoBody');
+        const naoSvg = document.getElementById('naoSvg');
+        const emotionBubble = document.getElementById('emotionBubble');
+        const naoMouth = document.getElementById('naoMouth');
+        const naoTeeth = document.getElementById('naoTeeth');
+        const eyeLeftPupil = document.getElementById('eyeLeftPupil');
+        const eyeRightPupil = document.getElementById('eyeRightPupil');
+        const eyeLeftHighlight = document.getElementById('eyeLeftHighlight');
+        const eyeRightHighlight = document.getElementById('eyeRightHighlight');
+        const survivalTimerText = document.getElementById('survivalTimer');
+        const lifeContainer = document.getElementById('lifeContainer');
+        const timeBar = document.getElementById('timeBar');
+        const warningBanner = document.getElementById('warningBanner');
+        
+        // Speech Bubble elements near face
+        const naoSpeechBubble = document.getElementById('naoSpeechBubble');
+        const naoSpeechText = document.getElementById('naoSpeechText');
+
+        const tabTalk = document.getElementById('tabTalk');
+        const tabInventory = document.getElementById('tabInventory');
+        const talkPanel = document.getElementById('talkPanel');
+        const inventoryPanel = document.getElementById('inventoryPanel');
+
+        // --- 5. Eye-Tracking Mechanism ---
+        const leftEyeCenter = { cx: 74, cy: 94 };
+        const rightEyeCenter = { cx: 126, cy: 94 };
+        const maxPupilOffset = 3.8; 
+
+        function handleEyeTracking(clientX, clientY) {
+            if (isGameOver) return;
+            const rect = naoSvg.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            const scaleX = 200 / rect.width;
+            const scaleY = 200 / rect.height;
+
+            const svgMouseX = (clientX - rect.left) * scaleX;
+            const svgMouseY = (clientY - rect.top) * scaleY;
+
+            updateSingleEye(eyeLeftPupil, eyeLeftHighlight, leftEyeCenter.cx, leftEyeCenter.cy, svgMouseX, svgMouseY);
+            updateSingleEye(eyeRightPupil, eyeRightHighlight, rightEyeCenter.cx, rightEyeCenter.cy, svgMouseX, svgMouseY);
+        }
+
+        function updateSingleEye(pupil, highlight, eyeCX, eyeCY, targetX, targetY) {
+            const dx = targetX - eyeCX;
+            const dy = targetY - eyeCY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            let offsetX = dx;
+            let offsetY = dy;
+
+            if (distance > maxPupilOffset) {
+                offsetX = (dx / distance) * maxPupilOffset;
+                offsetY = (dy / distance) * maxPupilOffset;
+            }
+
+            pupil.setAttribute('cx', eyeCX + offsetX);
+            pupil.setAttribute('cy', eyeCY + offsetY);
+
+            highlight.setAttribute('cx', eyeCX + offsetX * 0.45 - 1.5);
+            highlight.setAttribute('cy', eyeCY + offsetY * 0.45 - 1.5);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            handleEyeTracking(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handleEyeTracking(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        // --- 6. Initializer ---
+        function runWorldProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const loadingText = document.getElementById('loadingText');
+            
+            progressBar.style.width = '40%';
+            setTimeout(() => {
+                progressBar.style.width = '75%';
+                loadingText.textContent = 'なおチャンの今日の精神サイクルに同調中...';
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                    loadingScreen.classList.add('opacity-0');
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 700);
+
+                    startGameTimers();
+                    renderQuestion();
+                    updateInventoryUI();
+
+                }, 500);
+            }, 600);
+        }
+
+        function startGameTimers() {
+            if (heartbeatInterval) clearInterval(heartbeatInterval);
+            heartbeatInterval = setInterval(() => {
+                if (isGameOver) return;
+                
+                if (playerLife <= 1) {
+                    playSound('heartbeat');
+                    redAlertBg.className = "absolute inset-0 bg-red-900/30 pointer-events-none z-0 transition-all duration-75";
+                    setTimeout(() => {
+                        if (!isGameOver) redAlertBg.className = "absolute inset-0 bg-red-900/10 pointer-events-none z-0 transition-all duration-75";
+                    }, 150);
+                } else if (playerLife <= 3) {
+                    if (Math.random() < 0.6) {
+                        playSound('heartbeat');
+                        redAlertBg.className = "absolute inset-0 bg-red-900/15 pointer-events-none z-0 transition-all duration-100";
+                        setTimeout(() => {
+                            if (!isGameOver) redAlertBg.className = "absolute inset-0 bg-red-900/0 pointer-events-none z-0 transition-all duration-100";
+                        }, 200);
+                    }
+                } else {
+                    if (Math.random() < 0.25) playSound('heartbeat');
+                }
+            }, 700);
+
+            if (survivalInterval) clearInterval(survivalInterval);
+            survivalInterval = setInterval(() => {
+                if (isGameOver) return;
+                survivalSeconds++;
+                survivalTimerText.textContent = `${survivalSeconds}秒`;
+            }, 1000);
+        }
+
+        // --- 7. Helper Actions ---
+        function appendChatMessage(sender, text, isSystem = false) {
+            const messageElement = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            if (isSystem) {
+                messageElement.className = 'text-gray-500 text-[10px] bg-gray-950/40 p-1.5 rounded border border-red-900/10 leading-relaxed';
+                messageElement.innerHTML = `<span>[${timestamp}] ⚠️ ${text}</span>`;
+            } else {
+                const colorClass = sender === 'なおチャン' ? 'text-green-400 font-bold' : 'text-blue-400 font-bold';
+                messageElement.className = 'bg-black/20 p-2 rounded border-l-2 border-green-800 leading-relaxed text-xs';
+                messageElement.innerHTML = `
+                    <div class="flex justify-between items-center mb-0.5">
+                        <span class="${colorClass}">${sender}</span>
+                        <span class="text-[9px] text-gray-600">${timestamp}</span>
+                    </div>
+                    <div class="text-gray-200">${text}</div>
+                `;
+            }
+            
+            chatLog.appendChild(messageElement);
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            while (chatLog.children.length > 25) {
+                chatLog.removeChild(chatLog.firstChild);
+            }
+        }
+
+        // Shows speech bubble directly near her face
+        function triggerNaoSpeech(text, isPanic = false) {
+            naoSpeechText.textContent = text;
+            naoSpeechBubble.className = `absolute -top-16 left-1/2 transform -translate-x-1/2 border-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-2xl transition-all duration-300 pointer-events-none w-64 text-center z-30 opacity-100 scale-100 ${
+                isPanic ? 'bg-red-50 text-red-700 border-red-600' : 'bg-white text-gray-900 border-green-950'
+            }`;
+        }
+
+        function hideNaoSpeech() {
+            naoSpeechBubble.className = "absolute -top-16 left-1/2 transform -translate-x-1/2 bg-white text-gray-900 border-2 border-green-950 px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-2xl opacity-0 scale-90 transition-all duration-300 pointer-events-none w-64 text-center z-30";
+        }
+
+        function updateLifeUI() {
+            let hearts = "";
+            for (let i = 0; i < maxLife; i++) {
+                if (i < playerLife) {
+                    hearts += "❤️";
+                } else {
+                    hearts += "🖤";
+                }
+            }
+            lifeContainer.textContent = hearts;
+
+            if (playerLife === 5) {
+                loveBar.className = "bg-gradient-to-r from-green-500 to-emerald-400 h-full transition-all duration-300";
+                loveBar.style.width = "100%";
+                loveValue.textContent = "100 / 100";
+                gfMoodText.textContent = "「アナタしか見えない。ずっと一緒だよ」";
+                gfMoodText.className = "text-[10px] text-green-400 font-bold";
+                
+                // SVG smile face trigger
+                naoMouth.setAttribute('d', 'M 78,122 Q 100,146 122,122 Z');
+                naoMouth.setAttribute('fill', '#991b1b');
+                naoTeeth.setAttribute('d', 'M 81,123 Q 100,131 119,123');
+
+                emotionBubble.textContent = "らぶらぶ❤️";
+                emotionBubble.className = "absolute -top-4 right-2 bg-green-500 text-white rounded-xl px-2.5 py-1 text-xs font-bold shadow-lg opacity-100 scale-105";
+                naoBody.classList.remove('glitch-effect');
+                document.getElementById('gameContainer').classList.remove('damage-vignette');
+            } else if (playerLife >= 3) {
+                loveBar.className = "bg-gradient-to-r from-green-700 to-emerald-500 h-full transition-all duration-300";
+                loveBar.style.width = `${playerLife * 20}%`;
+                loveValue.textContent = `${playerLife * 20} / 100`;
+                gfMoodText.textContent = "「ねえ、本当に私のピアスも髪も、見てる？」";
+                gfMoodText.className = "text-[10px] text-green-400 font-bold";
+                
+                // SVG suspicious look
+                naoMouth.setAttribute('d', 'M 82,125 Q 100,129 118,125');
+                naoMouth.setAttribute('fill', 'none');
+                naoTeeth.setAttribute('d', 'M 0,0'); // hide teeth
+
+                emotionBubble.textContent = "観察中…👁️";
+                emotionBubble.className = "absolute -top-4 right-2 bg-emerald-600 text-white rounded-xl px-2.5 py-1 text-xs font-bold shadow-lg opacity-100 scale-100";
+                naoBody.classList.remove('glitch-effect');
+                document.getElementById('gameContainer').classList.remove('damage-vignette');
+            } else if (playerLife > 0) {
+                loveBar.className = "bg-gradient-to-r from-red-950 to-red-800 h-full transition-all duration-300";
+                loveBar.style.width = `${playerLife * 20}%`;
+                loveValue.textContent = `${playerLife * 20} / 100`;
+                gfMoodText.textContent = "「…バカにしてるの？気絶したいの？」";
+                gfMoodText.className = "text-[10px] text-red-600 font-bold animate-pulse";
+                
+                // SVG angry frown
+                naoMouth.setAttribute('d', 'M 82,132 Q 100,116 118,132');
+                naoMouth.setAttribute('fill', 'none');
+                naoTeeth.setAttribute('d', 'M 0,0'); // hide teeth
+
+                emotionBubble.textContent = "殺気…🔪";
+                emotionBubble.className = "absolute -top-4 right-2 bg-red-900 text-white rounded-xl px-2.5 py-1 text-xs font-bold shadow-lg opacity-100 scale-100";
+                naoBody.classList.add('glitch-effect');
+                document.getElementById('gameContainer').classList.add('damage-vignette');
+            } else {
+                triggerGameOver("「ねえ、その程度でよく私と付き合おうと思ったね？もう喋らなくていいよ。ちょっと眠っててもらおうかな❤️」薬物の混ざった冷たいスプレーを吹きかけられ、あなたは意識を失った。");
+            }
+        }
+
+        // --- 8. Quiz Handler ---
+        function renderQuestion() {
+            if (isGameOver) return;
+
+            const currentQuest = QUESTIONS[currentQuestIndex];
+            questNum.textContent = `試問 第 ${currentQuest.stage} 問 (難易度: ${currentQuest.difficulty})`;
+            questionText.textContent = currentQuest.question;
+            timeBar.textContent = `STAGE: ${currentQuest.stage} / 11`;
+
+            // Display Critical Warning banner specifically on Stage 8
+            if (currentQuest.showMoralWarning) {
+                warningBanner.classList.remove('hidden');
+            } else {
+                warningBanner.classList.add('hidden');
+            }
+
+            const choiceButtons = quizAnswersGrid.querySelectorAll('.choice-btn');
+            
+            choiceButtons.forEach((button, loopIdx) => {
+                const choiceData = currentQuest.choices[loopIdx];
+                
+                button.querySelector('.choice-text').textContent = choiceData.text;
+                button.setAttribute('data-correct', choiceData.correct);
+                button.setAttribute('data-reply', choiceData.reply);
+                
+                button.className = "choice-btn p-3.5 bg-slate-900 border border-green-900/20 hover:bg-green-950/20 hover:border-green-500 rounded-xl text-left text-xs md:text-sm transition-all duration-200 flex items-center gap-3 shadow-md";
+            });
+        }
+
+        quizAnswersGrid.addEventListener('click', (e) => {
+            const button = e.target.closest('.choice-btn');
+            if (!button || isGameOver) return;
+
+            const isCorrect = button.getAttribute('data-correct') === 'true';
+            let reply = button.getAttribute('data-reply');
+            const chosenText = button.querySelector('.choice-text').textContent;
+
+            // Custom specific check for Stage 5: "愛してやまない" & selecting "あなた"
+            if (currentQuestIndex === 4 && chosenText.includes("あなた")) {
+                reply = "あんたなわけないじゃん、自惚れてんじゃないわ💢";
+            }
+            
+            // Custom specific check for Stage 7: "特技" & choosing anything but絵
+            if (currentQuestIndex === 6 && !isCorrect) {
+                reply = "おい、美大生なんだから当然だろ、分かれよ";
+            }
+
+            appendChatMessage("あなた", chosenText);
+            appendChatMessage("なおチャン", reply);
+
+            // DISPLAY REPLY DIRECTLY IN SPEECH BUBBLE NEAR HER FACE FOR HIGHEST VISIBILITY
+            triggerNaoSpeech(reply, !isCorrect);
+
+            quizAnswersGrid.style.pointerEvents = "none";
+
+            if (isCorrect) {
+                playSound('correct');
+                button.className = "choice-btn p-3.5 bg-green-950 border border-green-500 rounded-xl text-left text-xs md:text-sm flex items-center gap-3 shadow-md transition-all";
+                
+                inventory[ITEM_TYPES.CANDY]++;
+                
+                appendChatMessage("システム", `試問突破！ご褒美に「🍭いちご飴」を手に入れました。`, true);
+
+                setTimeout(() => {
+                    hideNaoSpeech();
+                    currentQuestIndex++;
+                    if (currentQuestIndex >= QUESTIONS.length) {
+                        triggerGameClear();
+                    } else {
+                        renderQuestion();
+                        updateInventoryUI();
+                        quizAnswersGrid.style.pointerEvents = "auto";
+                    }
+                }, 2200);
+
+            } else {
+                playSound('wrong');
+                button.className = "choice-btn p-3.5 bg-red-950 border border-red-600 rounded-xl text-left text-xs md:text-sm flex items-center gap-3 shadow-md transition-all";
+                
+                playerLife--;
+                updateLifeUI();
+
+                if (!isGameOver) {
+                    appendChatMessage("システム", `機嫌を損ねてしまった！ライフが減少しました。`, true);
+                    
+                    setTimeout(() => {
+                        hideNaoSpeech();
+                        renderQuestion();
+                        quizAnswersGrid.style.pointerEvents = "auto";
+                    }, 2200);
+                }
+            }
+        });
+
+        // --- 9. Game Over / Clear Screens ---
+        function triggerGameOver(reason) {
+            isGameOver = true;
+            clearInterval(survivalInterval);
+            clearInterval(heartbeatInterval);
+            hideNaoSpeech();
+
+            const gameoverScreen = document.getElementById('gameoverScreen');
+            const gameoverContainer = document.getElementById('gameoverContainer');
+            const gameoverReason = document.getElementById('gameoverReason');
+            const survivalScore = document.getElementById('survivalScore');
+
+            gameoverReason.innerText = reason;
+            survivalScore.innerText = `試問到達: ステージ ${currentQuestIndex + 1} | 交際時間: ${survivalSeconds}秒`;
+
+            gameoverScreen.style.display = 'flex';
+            setTimeout(() => {
+                gameoverScreen.style.opacity = '1';
+                gameoverScreen.style.pointerEvents = 'auto';
+                gameoverContainer.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        function triggerGameClear() {
+            isGameOver = true;
+            clearInterval(survivalInterval);
+            clearInterval(heartbeatInterval);
+            hideNaoSpeech();
+
+            const clearScreen = document.getElementById('clearScreen');
+            const clearContainer = document.getElementById('clearContainer');
+            const clearScore = document.getElementById('clearScore');
+
+            clearScore.innerText = `全11試問完全制覇！ | 経過時間: ${survivalSeconds}秒`;
+
+            clearScreen.style.display = 'flex';
+            setTimeout(() => {
+                clearScreen.style.opacity = '1';
+                clearScreen.style.pointerEvents = 'auto';
+                clearContainer.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        document.getElementById('btnRestart').addEventListener('click', resetGame);
+        document.getElementById('btnClearRestart').addEventListener('click', resetGame);
+
+        function resetGame() {
+            const gameoverScreen = document.getElementById('gameoverScreen');
+            const clearScreen = document.getElementById('clearScreen');
+            
+            gameoverScreen.style.opacity = '0';
+            gameoverScreen.style.pointerEvents = 'none';
+            clearScreen.style.opacity = '0';
+            clearScreen.style.pointerEvents = 'none';
+
+            playerLife = 5;
+            currentQuestIndex = 0;
+            isGameOver = false;
+            survivalSeconds = 0;
+            inventory[ITEM_TYPES.CANDY] = 0;
+
+            chatLog.innerHTML = `<div><span class="text-green-400 font-bold">なおチャン:</span> ねえ、ライン２時間返信なかったけどなんで？</div>`;
+
+            setTimeout(() => {
+                gameoverScreen.style.display = 'none';
+                clearScreen.style.display = 'none';
+                updateLifeUI();
+                startGameTimers();
+                renderQuestion();
+                updateInventoryUI();
+                quizAnswersGrid.style.pointerEvents = "auto";
+            }, 500);
+        }
+
+        // --- 10. Handbags & Life Recovery UI ---
+        function updateInventoryUI() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = '';
+
+            Object.keys(inventory).forEach(key => {
+                const count = inventory[key];
+                const itemType = parseInt(key);
+                const props = ITEM_PROPS[itemType];
+
+                if (!props) return;
+
+                const itemBox = document.createElement('button');
+                itemBox.className = `relative p-3 flex flex-col items-center justify-center rounded-xl border transition ${
+                    count > 0 && playerLife < maxLife ? 'bg-green-950/20 border-green-900/40 hover:bg-green-950/40 hover:border-green-500 cursor-pointer' : 'bg-zinc-950 border-zinc-900 opacity-40 cursor-not-allowed'
+                }`;
+
+                itemBox.innerHTML = `
+                    <div class="text-3xl">${props.emoji}</div>
+                    <div class="text-[10px] text-gray-200 font-bold mt-1">${props.name}</div>
+                    <div class="text-[8px] text-green-400 mt-0.5">${props.effect}</div>
+                    <span class="absolute top-1 right-1 bg-black/80 text-[10px] font-bold px-1.5 rounded text-white">${count}</span>
+                `;
+
+                if (count > 0 && playerLife < maxLife) {
+                    itemBox.addEventListener('click', () => {
+                        if (isGameOver) return;
+                        
+                        inventory[itemType]--;
+                        playerLife = Math.min(maxLife, playerLife + 1);
+                        playSound('present');
+                        
+                        appendChatMessage("あなた", `なおチャンに「${props.emoji}${props.name}」を貢ぎました。`);
+                        appendChatMessage("なおチャン", "「わぁ！美味しい！私の好きなアメだ、ありがとう❤️」");
+                        appendChatMessage("system", `いちご飴をプレゼントした！正気ライフが1回復しました。`, true);
+                        
+                        updateLifeUI();
+                        updateInventoryUI();
+                    });
+                }
+
+                grid.appendChild(itemBox);
+            });
+        }
+
+        // --- 11. Sidebar Tab Controller ---
+        tabTalk.addEventListener('click', () => {
+            tabTalk.className = "flex-1 py-2 text-center font-bold bg-green-950/20 text-green-400 border-b-2 border-green-500";
+            tabInventory.className = "flex-1 py-2 text-center text-gray-400 hover:text-white transition border-b border-green-900/10";
+            talkPanel.classList.remove('hidden');
+            inventoryPanel.classList.add('hidden');
+        });
+
+        tabInventory.addEventListener('click', () => {
+            tabInventory.className = "flex-1 py-2 text-center font-bold bg-green-950/20 text-green-400 border-b-2 border-green-500";
+            tabTalk.className = "flex-1 py-2 text-center text-gray-400 hover:text-white transition border-b border-green-900/10";
+            inventoryPanel.classList.remove('hidden');
+            talkPanel.classList.add('hidden');
+        });
+
+        // Run Gameplay
+        runWorldProgress();
+
+    </script>
+</body>
+</html>
